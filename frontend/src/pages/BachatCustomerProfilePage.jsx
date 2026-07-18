@@ -27,7 +27,7 @@ import {
 } from '../services/bachatService'
 import { getOptimizedImageUrl } from '../services/cloudinaryService'
 import customerService from '../services/customerService'
-import { daysBetween, moneyValue, numberValue, todayKey, USER_ROLES } from '../services/firestoreService'
+import { daysBetween, moneyValue, numberValue, todayKey, USER_ROLES } from '../services/dataUtils'
 import { formatDate } from '../utils/date'
 import { formatCurrency } from '../utils/format'
 
@@ -1116,7 +1116,7 @@ function BachatCustomerProfilePage() {
       >
         <div className="space-y-4">
           <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-            Showing paginated history to keep Firestore reads lightweight.
+            Showing paginated history to keep database reads lightweight.
           </div>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="min-w-full divide-y divide-slate-200 text-sm">

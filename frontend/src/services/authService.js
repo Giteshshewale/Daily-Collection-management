@@ -1,222 +1,71 @@
-import {
-  browserLocalPersistence,
-  browserSessionPersistence,
-  createUserWithEmailAndPassword,
-  getAuth,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  setPersistence,
-  signInWithEmailAndPassword,
-  signOut,
-  updateProfile,
-} from 'firebase/auth'
-import {
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore'
-import { deleteApp, getApp, getApps, initializeApp } from 'firebase/app'
-import { auth, db, firebaseConfig } from '../firebase/firebase'
-import { COLLECTIONS, USER_ROLES } from './firestoreService'
+import { apiRequest, clearSession, getStoredUser, storeSession } from './apiClient'
 
-const userRef = (userId) => doc(db, COLLECTIONS.users, userId)
-const PROFILE_CACHE_KEY = 'auth-profile-cache'
-const PROFILE_CACHE_TTL_MS = 5 * 60 * 1000
-
-const USERNAME_EMAIL_ALIASES = {
-  admin: 'admin@daily-collection-management.local',
-}
-
-const resolveLoginEmail = (value) => {
-  const loginId = value.trim().toLowerCase()
-  return USERNAME_EMAIL_ALIASES[loginId] || loginId
-}
-
-const normalizeAuthUser = (firebaseUser, profile = {}) => ({
-  userId: firebaseUser.uid,
-  id: firebaseUser.uid,
-  fullName: profile.fullName || firebaseUser.displayName || firebaseUser.email,
-  email: profile.email || firebaseUser.email || '',
-  mobile: profile.mobile || '',
-  role: profile.role || USER_ROLES.collector,
-  status: profile.status || 'active',
-  permissions: profile.permissions || {},
-  profileImage: profile.profileImage || '',
-  createdAt: profile.createdAt || null,
+const normalizeUser = (user = {}) => ({
+  userId: user.id || user.userId,
+  id: user.id || user.userId,
+  uid: user.id || user.userId,
+  username: user.username || '',
+  fullName: user.fullName || user.email || '',
+  email: user.email || '',
+  mobile: user.mobile || '',
+  role: String(user.role || 'COLLECTOR').toLowerCase(),
+  status: String(user.status || 'ACTIVE').toLowerCase(),
+  permissions: user.permissions || {},
+  profileImage: user.profileImage || '',
 })
 
-const readCachedProfile = (userId) => {
-  if (typeof window === 'undefined') return null
-  try {
-    const cached = JSON.parse(window.sessionStorage.getItem(PROFILE_CACHE_KEY) || 'null')
-    if (
-      cached?.userId === userId &&
-      cached?.createdAt &&
-      Date.now() - cached.createdAt < PROFILE_CACHE_TTL_MS
-    ) {
-      return cached.profile
-    }
-  } catch {
-    window.sessionStorage.removeItem(PROFILE_CACHE_KEY)
-  }
-  return null
+export const subscribeToAuth = (callback) => {
+  queueMicrotask(() => callback(getStoredUser()))
+  return () => {}
 }
-
-const writeCachedProfile = (userId, profile) => {
-  if (typeof window === 'undefined') return
-  window.sessionStorage.setItem(
-    PROFILE_CACHE_KEY,
-    JSON.stringify({ userId, profile, createdAt: Date.now() }),
-  )
-}
-
-export const subscribeToAuth = (callback) => onAuthStateChanged(auth, callback)
 
 export const getUserProfile = async (userId) => {
-  const snapshot = await getDoc(userRef(userId))
-  if (!snapshot.exists()) return null
-  return { userId: snapshot.id, id: snapshot.id, ...snapshot.data() }
+  const user = getStoredUser()
+  return user && (user.id === userId || user.userId === userId) ? normalizeUser(user) : null
 }
 
-export const ensureUserProfile = async (firebaseUser) => {
-  const cachedProfile = readCachedProfile(firebaseUser.uid)
-  if (cachedProfile) {
-    return normalizeAuthUser(firebaseUser, cachedProfile)
-  }
-
-  const existingProfile = await getUserProfile(firebaseUser.uid)
-  if (existingProfile) {
-    const backfill = {}
-    if (!existingProfile.role) backfill.role = USER_ROLES.collector
-    if (!existingProfile.status) backfill.status = 'active'
-    if (!existingProfile.permissions) backfill.permissions = {}
-    if (Object.keys(backfill).length) {
-      updateDoc(userRef(firebaseUser.uid), {
-        ...backfill,
-        updatedAt: serverTimestamp(),
-      }).catch(() => {})
-    }
-    const normalized = normalizeAuthUser(firebaseUser, existingProfile)
-    writeCachedProfile(firebaseUser.uid, existingProfile)
-    return normalized
-  }
-
-  const newProfile = {
-    userId: firebaseUser.uid,
-    fullName: firebaseUser.displayName || firebaseUser.email || 'Collector',
-    email: firebaseUser.email || '',
-    role: USER_ROLES.collector,
-    mobile: '',
-    status: 'active',
-    permissions: {},
-    profileImage: '',
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-    lastLogin: serverTimestamp(),
-  }
-
-  await setDoc(userRef(firebaseUser.uid), newProfile)
-  writeCachedProfile(firebaseUser.uid, newProfile)
-  return normalizeAuthUser(firebaseUser, newProfile)
-}
+export const ensureUserProfile = async (user) => normalizeUser(user)
 
 export const loginWithEmail = async ({ email, password, rememberMe = true }) => {
-  await setPersistence(
-    auth,
-    rememberMe ? browserLocalPersistence : browserSessionPersistence,
-  )
-  const credential = await signInWithEmailAndPassword(
-    auth,
-    resolveLoginEmail(email),
-    password,
-  )
-  const profile = await ensureUserProfile(credential.user)
-  updateDoc(userRef(credential.user.uid), {
-    email: credential.user.email || profile.email || '',
-    lastLogin: serverTimestamp(),
-  }).catch(() => {})
-  return profile
+  const response = await apiRequest('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ usernameOrEmail: email.trim().toLowerCase(), password }),
+  })
+  const user = normalizeUser(response.user)
+  storeSession({ accessToken: response.accessToken, user }, rememberMe)
+  return user
 }
 
-export const logoutUser = () => {
-  if (typeof window !== 'undefined') {
-    window.sessionStorage.removeItem(PROFILE_CACHE_KEY)
-  }
-  return signOut(auth)
-}
-
-export const resetPassword = (email) =>
-  sendPasswordResetEmail(auth, resolveLoginEmail(email))
-
-const getSecondaryAuth = () => {
-  const appName = 'user-registration'
-  const existingApp = getApps().find((app) => app.name === appName)
-  const secondaryApp = existingApp || initializeApp(firebaseConfig, appName)
-  return {
-    secondaryApp,
-    secondaryAuth: getAuth(secondaryApp),
-  }
-}
-
-export const registerUser = async ({
-  fullName,
-  email,
-  password,
-  mobile = '',
-  role = USER_ROLES.collector,
-    status = 'active',
-    permissions = {},
-    profileImage = '',
-}) => {
-  const normalizedRole = Object.values(USER_ROLES).includes(role)
-    ? role
-    : USER_ROLES.collector
-  const { secondaryApp, secondaryAuth } = getSecondaryAuth()
-
+export const logoutUser = async () => {
   try {
-    const credential = await createUserWithEmailAndPassword(
-      secondaryAuth,
-      resolveLoginEmail(email),
-      password,
-    )
-
-    if (fullName) {
-      await updateProfile(credential.user, { displayName: fullName })
-    }
-
-    const profile = {
-      userId: credential.user.uid,
-      fullName: normalizeAuthUser(credential.user, { fullName }).fullName,
-      email: credential.user.email || resolveLoginEmail(email),
-      mobile,
-      role: normalizedRole,
-      status,
-      permissions: permissions && typeof permissions === 'object' ? permissions : {},
-      profileImage,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-      lastLogin: null,
-    }
-
-    await setDoc(userRef(credential.user.uid), profile)
-    await signOut(secondaryAuth)
-    return profile
+    await apiRequest('/auth/logout', { method: 'POST' })
   } finally {
-    const activeSecondary = getApps().find((app) => app.name === secondaryApp.name)
-    if (activeSecondary && activeSecondary.name !== getApp().name) {
-      await deleteApp(activeSecondary)
-    }
+    clearSession()
   }
+}
+
+export const resetPassword = async () => {
+  throw new Error('Password reset is not available yet. Please contact an administrator.')
+}
+
+export const forgotPassword = resetPassword
+
+export const registerUser = async ({ fullName, email, password, role = 'collector' }) => {
+  const normalizedEmail = email.trim().toLowerCase()
+  const response = await apiRequest('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      username: normalizedEmail.split('@')[0],
+      email: normalizedEmail,
+      password,
+      fullName: fullName.trim(),
+      role: role.toUpperCase(),
+    }),
+  })
+  return normalizeUser(response.user)
 }
 
 export default {
-  subscribeToAuth,
-  getUserProfile,
-  ensureUserProfile,
-  loginWithEmail,
-  logoutUser,
-  resetPassword,
-  registerUser,
+  subscribeToAuth, getUserProfile, ensureUserProfile, loginWithEmail,
+  logoutUser, resetPassword, forgotPassword, registerUser,
 }

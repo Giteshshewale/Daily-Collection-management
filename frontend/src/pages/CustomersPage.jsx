@@ -11,7 +11,7 @@ import {
   getAll,
   searchCustomers,
 } from '../services/customerService'
-import { USER_ROLES } from '../services/firestoreService'
+import { USER_ROLES } from '../services/dataUtils'
 import { formatPhone } from '../utils/format'
 
 const customerRouteId = (customer) => customer.id || customer.customerId

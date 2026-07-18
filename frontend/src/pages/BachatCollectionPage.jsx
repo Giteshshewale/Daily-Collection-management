@@ -12,7 +12,7 @@ import {
   getBachatCollectionsByDate,
 } from '../services/bachatService'
 import customerService from '../services/customerService'
-import { moneyValue, numberValue, todayKey } from '../services/firestoreService'
+import { moneyValue, numberValue, todayKey } from '../services/dataUtils'
 import { formatCurrency } from '../utils/format'
 
 const emptyForm = {

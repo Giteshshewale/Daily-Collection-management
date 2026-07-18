@@ -13,8 +13,9 @@ import {
   setDoc,
   updateDoc,
   where,
-} from 'firebase/firestore'
-import { auth, db } from '../firebase/firebase'
+} from './dataClient'
+import { auth } from './authState'
+import { db } from './dataClient'
 import {
   buildModuleFlags,
   COLLECTIONS,
@@ -24,7 +25,7 @@ import {
   normalizeSearchText,
   normalizeText,
   pageLimit,
-} from './firestoreService'
+} from './dataUtils'
 import { uploadCustomerImage } from './cloudinaryService'
 
 const customersRef = collection(db, COLLECTIONS.customers)
@@ -36,10 +37,10 @@ let metaCache = null
 const CUSTOMER_ID_PREFIX = 'SBG'
 const CUSTOMER_ID_PADDING = 4
 const CUSTOMER_COUNTER_ID = 'customerCounter'
-const DEBUG_FIRESTORE_WRITES = import.meta.env.DEV
+const DEBUG_DATA_WRITES = import.meta.env.DEV
 
-const debugFirestoreWrite = (step, details = {}) => {
-  if (!DEBUG_FIRESTORE_WRITES) return
+const debugDataWrite = (step, details = {}) => {
+  if (!DEBUG_DATA_WRITES) return
   console.debug('[customer:create]', step, details)
 }
 
@@ -69,20 +70,20 @@ const customerFinanceCleanupPatch = () => ({
 })
 
 const debugCurrentRuleProfile = async (currentUser) => {
-  if (!DEBUG_FIRESTORE_WRITES || !auth.currentUser?.uid) return
+  if (!DEBUG_DATA_WRITES || !auth.currentUser?.uid) return
 
   try {
     const profileSnapshot = await getDoc(doc(db, COLLECTIONS.users, auth.currentUser.uid))
-    debugFirestoreWrite('auth-rule-profile', {
+    debugDataWrite('auth-rule-profile', {
       authUserId: auth.currentUser.uid,
       appUserId: currentUser?.userId || '',
       appRole: currentUser?.role || '',
-      firestoreUserExists: profileSnapshot.exists(),
-      firestoreRole: profileSnapshot.data()?.role || '',
-      firestoreStatus: profileSnapshot.data()?.status || '',
+      storedUserExists: profileSnapshot.exists(),
+      storedRole: profileSnapshot.data()?.role || '',
+      storedStatus: profileSnapshot.data()?.status || '',
     })
   } catch (error) {
-    debugFirestoreWrite('auth-rule-profile:error', {
+    debugDataWrite('auth-rule-profile:error', {
       authUserId: auth.currentUser.uid,
       appUserId: currentUser?.userId || '',
       appRole: currentUser?.role || '',
@@ -110,10 +111,10 @@ const formatCustomerCode = (value) =>
 const generateCustomerReference = async () =>
   runTransaction(db, async (transaction) => {
     const counterReference = doc(db, COLLECTIONS.systemCounters, CUSTOMER_COUNTER_ID)
-    debugFirestoreWrite('counter:read:start', { path: counterReference.path })
+    debugDataWrite('counter:read:start', { path: counterReference.path })
     const counterSnapshot = await transaction.get(counterReference)
     let nextValue = Number(counterSnapshot.data()?.value || 0) + 1
-    debugFirestoreWrite('counter:read:success', {
+    debugDataWrite('counter:read:success', {
       exists: counterSnapshot.exists(),
       currentValue: counterSnapshot.data()?.value || 0,
       nextValue,
@@ -122,13 +123,13 @@ const generateCustomerReference = async () =>
     for (let attempts = 0; attempts < 25; attempts += 1) {
       const customerId = formatCustomerCode(nextValue)
       const customerReference = doc(customersRef, customerId)
-      debugFirestoreWrite('customer-id:check:start', {
+      debugDataWrite('customer-id:check:start', {
         customerId,
         path: customerReference.path,
       })
       const customerSnapshot = await transaction.get(customerReference)
       if (!customerSnapshot.exists()) {
-        debugFirestoreWrite('counter:update:queued', {
+        debugDataWrite('counter:update:queued', {
           path: counterReference.path,
           value: nextValue,
           customerId,
@@ -142,10 +143,10 @@ const generateCustomerReference = async () =>
           },
           { merge: true },
         )
-        debugFirestoreWrite('customer-id:selected', { customerId })
+        debugDataWrite('customer-id:selected', { customerId })
         return customerReference
       }
-      debugFirestoreWrite('customer-id:exists', { customerId })
+      debugDataWrite('customer-id:exists', { customerId })
       nextValue += 1
     }
 
@@ -250,7 +251,7 @@ export const createCustomer = async (payload, currentUser) => {
     updatedAt: serverTimestamp(),
   }
 
-  debugFirestoreWrite('customer:set:start', {
+  debugDataWrite('customer:set:start', {
     path: customerReference.path,
     customerId: record.customerId,
     authUserId: auth.currentUser?.uid || '',
@@ -261,12 +262,12 @@ export const createCustomer = async (payload, currentUser) => {
   })
   try {
     await setDoc(customerReference, record)
-    debugFirestoreWrite('customer:set:success', {
+    debugDataWrite('customer:set:success', {
       path: customerReference.path,
       customerId: record.customerId,
     })
   } catch (error) {
-    debugFirestoreWrite('customer:set:error', {
+    debugDataWrite('customer:set:error', {
       path: customerReference.path,
       code: error.code,
       message: error.message,
@@ -415,7 +416,7 @@ export const getMeta = async () => {
 }
 
 export const create = async (payload, currentUser, { onUploadProgress } = {}) => {
-  debugFirestoreWrite('create:start', {
+  debugDataWrite('create:start', {
     authUserId: auth.currentUser?.uid || '',
     appUserId: currentUser?.userId || '',
     appRole: currentUser?.role || '',
@@ -424,12 +425,12 @@ export const create = async (payload, currentUser, { onUploadProgress } = {}) =>
   let customerReference
   try {
     customerReference = await generateCustomerReference()
-    debugFirestoreWrite('counter:transaction:success', {
+    debugDataWrite('counter:transaction:success', {
       customerId: customerReference.id,
       path: customerReference.path,
     })
   } catch (error) {
-    debugFirestoreWrite('counter:transaction:error', {
+    debugDataWrite('counter:transaction:error', {
       code: error.code,
       message: error.message,
       authUserId: auth.currentUser?.uid || '',

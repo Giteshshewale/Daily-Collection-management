@@ -8,7 +8,7 @@ import {
   getActiveDailyCollectionAccounts,
   listenDailyCollections,
 } from '../services/collectionService'
-import { moneyValue, numberValue, todayKey } from '../services/firestoreService'
+import { moneyValue, numberValue, todayKey } from '../services/dataUtils'
 import { formatCurrency } from '../utils/format'
 
 const emptyForm = {

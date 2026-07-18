@@ -12,8 +12,8 @@ import {
   serverTimestamp,
   updateDoc,
   where,
-} from 'firebase/firestore'
-import { db } from '../firebase/firebase'
+} from './dataClient'
+import { db } from './dataClient'
 import {
   buildModuleFlags,
   COLLECTIONS,
@@ -30,7 +30,7 @@ import {
   pageLimit,
   paiseToMoney,
   todayKey,
-} from './firestoreService'
+} from './dataUtils'
 
 const loansRef = collection(db, COLLECTIONS.loans)
 const paymentsRef = collection(db, COLLECTIONS.emiPayments)

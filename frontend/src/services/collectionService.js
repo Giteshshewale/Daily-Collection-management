@@ -12,8 +12,9 @@ import {
   runTransaction,
   serverTimestamp,
   where,
-} from 'firebase/firestore'
-import { auth, db } from '../firebase/firebase'
+} from './dataClient'
+import { auth } from './authState'
+import { db } from './dataClient'
 import {
   buildModuleFlags,
   COLLECTIONS,
@@ -28,7 +29,7 @@ import {
   pageLimit,
   paiseToMoney,
   todayKey,
-} from './firestoreService'
+} from './dataUtils'
 
 const collectionsRef = collection(db, COLLECTIONS.dailyCollections)
 const dailyAccountsRef = collection(db, COLLECTIONS.dailyCollectionAccounts)

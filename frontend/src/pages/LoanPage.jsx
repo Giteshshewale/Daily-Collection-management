@@ -4,7 +4,7 @@ import { FiPlus } from 'react-icons/fi'
 import Loader from '../components/Loader'
 import useAuth from '../hooks/useAuth'
 import customerService from '../services/customerService'
-import { todayKey } from '../services/firestoreService'
+import { todayKey } from '../services/dataUtils'
 import { createLoan, getAll as getLoans, processingFeeForAmount } from '../services/loanService'
 import { formatCurrency } from '../utils/format'
 

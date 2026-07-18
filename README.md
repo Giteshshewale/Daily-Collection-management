@@ -1,35 +1,22 @@
 # Daily Collection Management System
 
-Serverless React + Firebase application for shop/customer daily savings collection, pending tracking, loans, EMI payments, and notifications.
+React + Spring Boot application for shop/customer daily savings collection, pending tracking, loans, EMI payments, and notifications.
 
 ## Stack
 
-- React + Vite
-- React Router
-- Tailwind CSS
-- Firebase Authentication
-- Cloud Firestore
-- Firebase Storage
-- Firebase Hosting or Vercel
-
-## Active Architecture
-
-```text
-React Frontend
-  -> Firebase Authentication
-  -> Cloud Firestore
-  -> Firebase Storage
-```
-
-No separate server process is required.
+- Frontend: React + Vite, React Router, Tailwind CSS
+- Backend: Spring Boot, Java 21, Spring Security, JWT
+- Database: MySQL
 
 ## Main Folders
 
 ```text
+backend/
+  src/main/java/...
+  src/main/resources/...
 frontend/src/
   components/
   context/
-  firebase/
   hooks/
   layouts/
   pages/
@@ -38,72 +25,33 @@ frontend/src/
   utils/
 ```
 
-## Firebase Collections
-
-- `users`
-- `customers`
-- `bachatAccounts`
-- `bachatCollections`
-- `bachatPenalties`
-- `bachatClosures`
-- `bachatSummary`
-- `customerFinancials`
-- `dailyCollections`
-- `loans`
-- `emiPayments`
-- `notifications`
-
-## Firebase Project
-
-The app is configured for Firebase project `daily-collection-management` in:
-
-- `frontend/src/firebase/firebase.js`
-- `.firebaserc`
-
-Enable these Firebase products before using the app:
-
-- Email/Password Authentication
-- Cloud Firestore
-- Firebase Storage
-
 ## Setup
 
-Install and run:
+### Backend (Spring Boot + MySQL)
 
-```powershell
-npm install
-npm run dev
-```
+1. Ensure MySQL is running on port `3306`.
+2. The backend creates the `daily_collection` database when the configured MySQL user has permission. Local defaults are `root` / `root`; override them with `DB_USERNAME` and `DB_PASSWORD`.
+3. In the `backend` folder, run:
+   ```bash
+   mvn spring-boot:run
+   ```
 
-## First Admin
+### Frontend (React)
 
-Because this is serverless, create the first Firebase Auth user in Firebase Console, then create this Firestore document manually:
+1. In the `frontend` folder, install dependencies:
+   ```bash
+   npm install
+   ```
+2. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-```text
-users/{firebaseAuthUid}
-```
+The frontend uses `http://localhost:8080/api` by default. Set `VITE_API_BASE_URL` to override it. Cloudinary uploads require `VITE_CLOUDINARY_CLOUD_NAME` and `VITE_CLOUDINARY_UPLOAD_PRESET`.
 
-```json
-{
-  "userId": "firebaseAuthUid",
-  "fullName": "Admin User",
-  "email": "admin@example.com",
-  "role": "admin",
-  "mobile": "",
-  "status": "active",
-  "createdAt": "server timestamp"
-}
-```
+## Current scope
 
-Collectors can log in after their Auth account exists and their `users/{uid}` document has role `collector`.
-
-## Firebase Deploy
-
-```powershell
-cd frontend
-npm run build
-cd ..
-firebase deploy
-```
-
-The hosting config serves `frontend/dist` and rewrites all routes to `index.html`.
+- Email/password JWT authentication with `ADMIN` and `COLLECTOR` roles.
+- MySQL-backed customers, Bachat, daily collections, loans, EMI payments, penalties, dashboard/report data, fixed deposits, and settings.
+- Cloudinary stores images; their URLs are persisted with the related MySQL data.
+- Data refreshes on page load. Real-time listeners, password reset, and notifications are intentionally disabled for now.

@@ -10,8 +10,8 @@ import {
   runTransaction,
   serverTimestamp,
   where,
-} from 'firebase/firestore'
-import { db } from '../firebase/firebase'
+} from './dataClient'
+import { db } from './dataClient'
 import {
   COLLECTIONS,
   USER_ROLES,
@@ -24,7 +24,7 @@ import {
   pageLimit,
   paiseToMoney,
   todayKey,
-} from './firestoreService'
+} from './dataUtils'
 import { calculateLoanMetrics } from './loanService'
 
 const emiPaymentsRef = collection(db, COLLECTIONS.emiPayments)

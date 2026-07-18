@@ -1,6 +1,5 @@
-import { doc, getDoc } from 'firebase/firestore'
-import { db } from '../firebase/firebase'
-import { COLLECTIONS, normalizeText } from './firestoreService'
+import { db, doc, getDoc } from './dataClient'
+import { COLLECTIONS, normalizeText } from './dataUtils'
 
 export const getFdAccount = async (customerId) => {
   const normalizedId = normalizeText(customerId)

@@ -6,7 +6,7 @@ import {
   listenBachatRulesSettings,
   saveBachatRulesSettings,
 } from '../services/bachatService'
-import { USER_ROLES } from '../services/firestoreService'
+import { USER_ROLES } from '../services/dataUtils'
 
 const collections = [
   'users',
@@ -100,7 +100,7 @@ function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h2 className="page-title">Settings</h2>
-        <p className="mt-1 text-sm text-slate-500">Firebase project workspace</p>
+        <p className="mt-1 text-sm text-slate-500">Spring Boot and MySQL workspace</p>
       </div>
 
       <section className="grid gap-4 lg:grid-cols-2">
@@ -123,7 +123,7 @@ function SettingsPage() {
         </article>
 
         <article className="card p-4">
-          <h3 className="section-title">Firestore Collections</h3>
+          <h3 className="section-title">MySQL Data Modules</h3>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {collections.map((collectionName) => (
               <div

@@ -5,7 +5,7 @@ import {
   BACHAT_TESTING_RULES_DEFAULTS,
   listenBachatRulesSettings,
 } from '../../services/bachatService'
-import { USER_ROLES } from '../../services/firestoreService'
+import { USER_ROLES } from '../../services/dataUtils'
 
 function BachatTestingModeBanner() {
   const { user } = useAuth()

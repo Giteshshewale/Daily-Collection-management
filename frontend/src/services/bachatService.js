@@ -17,8 +17,9 @@ import {
   startAfter,
   updateDoc,
   where,
-} from 'firebase/firestore'
-import { auth, db } from '../firebase/firebase'
+} from './dataClient'
+import { auth } from './authState'
+import { db } from './dataClient'
 import {
   buildModuleFlags,
   COLLECTIONS,
@@ -37,7 +38,7 @@ import {
   pageLimit,
   paiseToMoney,
   todayKey,
-} from './firestoreService'
+} from './dataUtils'
 
 export const BACHAT_RULES = {
   defaultDurationMonths: 60,

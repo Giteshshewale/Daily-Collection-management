@@ -3,7 +3,7 @@ import {
   ensureUserProfile,
   loginWithEmail,
   logoutUser,
-  registerUser as createFirebaseUser,
+  registerUser as createUser,
   resetPassword,
   subscribeToAuth,
 } from '../services/authService'
@@ -11,7 +11,7 @@ import {
 export const AuthContext = createContext(null)
 
 // ──── TEMPORARY DEV AUTH BYPASS ────────────────────────────────────
-// Set to `false` or remove this entire block to restore real Firebase auth.
+// Set to `false` to use the Spring Boot JWT login flow.
 // This flag is automatically true when running on localhost via Vite.
 const DEV_BYPASS_AUTH = false
 
@@ -25,7 +25,7 @@ const mockAdminUser = {
 // ──── END DEV BYPASS ───────────────────────────────────────────────
 
 export function AuthProvider({ children }) {
-  const [firebaseUser, setFirebaseUser] = useState(null)
+  const [authUser, setAuthUser] = useState(null)
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
@@ -36,9 +36,9 @@ export function AuthProvider({ children }) {
   }, [user])
 
   useEffect(() => {
-    // ── DEV BYPASS: skip Firebase auth entirely ──
+    // ── DEV BYPASS: skip API authentication entirely ──
     if (DEV_BYPASS_AUTH) {
-      setFirebaseUser({ uid: mockAdminUser.uid })
+      setAuthUser({ uid: mockAdminUser.uid })
       setUser(mockAdminUser)
       setLoading(false)
       return () => { } // no-op unsubscribe
@@ -49,13 +49,13 @@ export function AuthProvider({ children }) {
       setLoading(!userRef.current)
       try {
         if (!authUser) {
-          setFirebaseUser(null)
+          setAuthUser(null)
           setUser(null)
           return
         }
 
         const profile = await ensureUserProfile(authUser)
-        setFirebaseUser(authUser)
+        setAuthUser(authUser)
         setUser(profile)
       } finally {
         setLoading(false)
@@ -69,6 +69,7 @@ export function AuthProvider({ children }) {
     setActionLoading(true)
     try {
       const profile = await loginWithEmail(credentials)
+      setAuthUser(profile)
       setUser(profile)
       return profile
     } finally {
@@ -81,6 +82,8 @@ export function AuthProvider({ children }) {
     try {
       await logoutUser()
     } finally {
+      setAuthUser(null)
+      setUser(null)
       setActionLoading(false)
     }
   }, [])
@@ -90,7 +93,7 @@ export function AuthProvider({ children }) {
   const registerUser = useCallback(async (payload) => {
     setActionLoading(true)
     try {
-      return await createFirebaseUser(payload)
+      return await createUser(payload)
     } finally {
       setActionLoading(false)
     }
@@ -98,17 +101,17 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      firebaseUser,
+      authUser,
       user,
       loading,
       actionLoading,
-      isAuthenticated: Boolean(firebaseUser && user && user.status !== 'disabled'),
+      isAuthenticated: Boolean(authUser && user && user.status !== 'disabled'),
       login,
       logout,
       registerUser,
       sendResetEmail,
     }),
-    [actionLoading, firebaseUser, loading, login, logout, registerUser, sendResetEmail, user],
+    [actionLoading, authUser, loading, login, logout, registerUser, sendResetEmail, user],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

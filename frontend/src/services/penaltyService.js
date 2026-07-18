@@ -5,14 +5,14 @@ import {
   orderBy,
   query,
   where,
-} from 'firebase/firestore'
-import { db } from '../firebase/firebase'
+} from './dataClient'
+import { db } from './dataClient'
 import {
   COLLECTIONS,
   USER_ROLES,
   docsWithIds,
   pageLimit,
-} from './firestoreService'
+} from './dataUtils'
 
 const penaltiesRef = collection(db, COLLECTIONS.penalties)
 

@@ -9,8 +9,8 @@ import {
   runTransaction,
   serverTimestamp,
   where,
-} from 'firebase/firestore'
-import { db } from '../firebase/firebase'
+} from './dataClient'
+import { db } from './dataClient'
 import {
   COLLECTIONS,
   FINANCE_RULES,
@@ -26,7 +26,7 @@ import {
   pageLimit,
   paiseToMoney,
   todayKey,
-} from './firestoreService'
+} from './dataUtils'
 import { calculateBachatLiveMetrics, calculateBachatPendingAmount } from './bachatService'
 import { calculateLoanMetrics, updateLoanPenalty } from './loanService'
 

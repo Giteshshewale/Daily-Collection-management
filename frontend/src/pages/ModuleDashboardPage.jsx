@@ -42,7 +42,7 @@ import {
   moneyValue,
   numberValue,
   todayKey,
-} from '../services/firestoreService'
+} from '../services/dataUtils'
 import { formatDate } from '../utils/date'
 import { formatCurrency } from '../utils/format'
 
