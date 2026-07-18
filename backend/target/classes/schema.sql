@@ -1,0 +1,2 @@
+CREATE SEQUENCE IF NOT EXISTS customer_number_seq START WITH 1;
+CREATE SEQUENCE IF NOT EXISTS bachat_account_number_seq START WITH 1;
