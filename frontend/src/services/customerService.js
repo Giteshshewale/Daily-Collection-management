@@ -27,13 +27,12 @@ import {
   pageLimit,
 } from './dataUtils'
 import { uploadCustomerImage } from './cloudinaryService'
+import { apiRequest } from './apiClient'
 
 const customersRef = collection(db, COLLECTIONS.customers)
-const usersRef = collection(db, COLLECTIONS.users)
 const CACHE_TTL_MS = 30000
 const customerCache = new Map()
 const listCache = new Map()
-let metaCache = null
 const CUSTOMER_ID_PREFIX = 'SBG'
 const CUSTOMER_ID_PADDING = 4
 const CUSTOMER_COUNTER_ID = 'customerCounter'
@@ -171,17 +170,33 @@ export const listenCustomers = (currentUser, callback, onError) => {
   )
 }
 
-export const listenCollectors = (callback, onError) =>
-  onSnapshot(
-    query(
-      usersRef,
-      where('role', '==', USER_ROLES.collector),
-      where('status', '==', 'active'),
-      orderBy('fullName'),
-    ),
-    (snapshot) => callback(docsWithIds(snapshot)),
-    onError,
-  )
+const normalizeCollector = (collector = {}) => ({
+  ...collector,
+  id: String(collector.id),
+  userId: String(collector.id),
+  name: collector.fullName || collector.email || collector.username || 'Collector',
+  role: String(collector.role || '').toLowerCase(),
+  status: String(collector.status || '').toLowerCase(),
+})
+
+const fetchCollectors = async () => {
+  const collectors = await apiRequest('/users/collectors')
+  return (collectors || []).map(normalizeCollector)
+}
+
+export const listenCollectors = (callback, onError) => {
+  let active = true
+  fetchCollectors()
+    .then((collectors) => {
+      if (active) callback(collectors)
+    })
+    .catch((error) => {
+      if (active) onError?.(error)
+    })
+  return () => {
+    active = false
+  }
+}
 
 export const createCustomer = async (payload, currentUser) => {
   const customerReference = payload.customerReference || doc(customersRef)
@@ -395,24 +410,8 @@ export const getById = async (customerId) => {
 }
 
 export const getMeta = async () => {
-  const cached = getCachedValue(metaCache)
-  if (cached) return cached
-
-  const snapshot = await getDocs(
-    query(
-      usersRef,
-      where('role', '==', USER_ROLES.collector),
-      where('status', '==', 'active'),
-      orderBy('fullName'),
-    ),
-  )
-  const collectors = docsWithIds(snapshot).map((collector) => ({
-    ...collector,
-    id: collector.userId || collector.id,
-    name: collector.fullName || collector.email || 'Collector',
-  }))
-  metaCache = { value: { collectors }, createdAt: Date.now() }
-  return metaCache.value
+  const collectors = await fetchCollectors()
+  return { collectors }
 }
 
 export const create = async (payload, currentUser, { onUploadProgress } = {}) => {
@@ -458,7 +457,9 @@ export const create = async (payload, currentUser, { onUploadProgress } = {}) =>
   const profilePhotoUrl = profileUpload?.url || normalizeText(payload.profilePhotoUrl || payload.photoUrl || payload.photo)
   const documentPhotoUrl = documentUpload?.url || normalizeText(payload.documentPhotoUrl)
   const selectedCollector = payload.assignedCollectorId
-    ? (await getDoc(doc(db, COLLECTIONS.users, payload.assignedCollectorId))).data()
+    ? (await fetchCollectors()).find(
+        (collector) => String(collector.id) === String(payload.assignedCollectorId),
+      )
     : null
   return createCustomer(
     {
@@ -588,8 +589,10 @@ export const update = async (customerId, payload, _currentUser, { onUploadProgre
   }
 
   if (updates.assignedCollectorId && !updates.assignedCollectorName) {
-    const collectorSnapshot = await getDoc(doc(db, COLLECTIONS.users, updates.assignedCollectorId))
-    updates.assignedCollectorName = collectorSnapshot.data()?.fullName || ''
+    const collector = (await fetchCollectors()).find(
+      (item) => String(item.id) === String(updates.assignedCollectorId),
+    )
+    updates.assignedCollectorName = collector?.fullName || collector?.name || ''
   }
 
   await updateDoc(doc(db, COLLECTIONS.customers, customerId), updates)

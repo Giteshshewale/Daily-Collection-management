@@ -83,7 +83,7 @@ function CustomerForm({
     setValues((previous) => {
       const next = { ...previous, [name]: value }
       if (name === 'assignedCollectorId') {
-        const collector = collectorOptions.find((item) => item.id === value)
+        const collector = collectorOptions.find((item) => String(item.id) === String(value))
         next.assignedCollectorName = collector?.name || ''
       }
       return next

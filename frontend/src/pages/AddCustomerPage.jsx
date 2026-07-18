@@ -18,16 +18,23 @@ function AddCustomerPage() {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [metaData, customerData] = await Promise.all([
+        const [metaResult, customerResult] = await Promise.allSettled([
           customerService.getMeta(),
           customerService.getAll({ currentUser: user, pageSize: 200 }),
         ])
+        const metaData = metaResult.status === 'fulfilled' ? metaResult.value : { collectors: [] }
+        const customerData = customerResult.status === 'fulfilled' ? customerResult.value : { results: [] }
         setMeta(metaData)
         setAreaOptions(
           [...new Set((customerData.results || []).map((customer) => customer.area).filter(Boolean))],
         )
-      } catch {
-        setError('Unable to prepare customer form.')
+        if (metaResult.status === 'rejected') {
+          setError(metaResult.reason?.message || 'Unable to load collectors.')
+        } else if (customerResult.status === 'rejected') {
+          setError('Unable to load existing customer areas. You can still create a customer.')
+        }
+      } catch (exception) {
+        setError(exception.message || 'Unable to prepare customer form.')
       } finally {
         setLoading(false)
       }
