@@ -496,7 +496,6 @@ export const listenDashboardStats = (currentUser, callback, onError) => {
       getActivePenaltyTotal(state.penalties) +
       Math.max(getActiveBachatPenaltyTotal(state.bachatPenalties), activeBachatAccountPenaltyTotal)
     const ledger = state.financeEntries
-    const ledgerCollections = sumFinanceEntries(ledger, ['collection', 'received', 'income'])
     const totalDeposits = sumFinanceEntries(ledger, ['deposit'])
     const totalFdAmount = sumFinanceEntries(ledger, ['fd', 'fixed deposit'])
     const totalBishiCollections = sumFinanceEntries(ledger, ['bishi'])
@@ -507,7 +506,6 @@ export const listenDashboardStats = (currentUser, callback, onError) => {
       'gold',
       'business',
     ])
-    const totalExpenses = sumFinanceEntries(ledger, ['expense', 'salary', 'rent', 'utility'])
     const totalWithdrawals = sumFinanceEntries(ledger, ['withdrawal', 'withdraw'])
     const totalMaturedPayouts = sumFinanceEntries(ledger, ['maturity', 'matured', 'payout'])
     const monthlyExpenses = sumFinanceEntries(ledger, ['expense', 'salary', 'rent', 'utility'], {
@@ -546,18 +544,6 @@ export const listenDashboardStats = (currentUser, callback, onError) => {
       (sum, customer) => sum + numberValue(customer.pendingAmount),
       0,
     )
-    const totalAvailableBankBalance =
-      totalBachatAmount +
-      totalLoanRepaid +
-      totalDeposits +
-      totalFdAmount +
-      totalBishiCollections +
-      ledgerCollections -
-      totalLoanGiven -
-      totalExpenses -
-      totalWithdrawals -
-      totalMaturedPayouts -
-      totalInvestments
     const modules = [
       makeModuleSummary({
         id: 'bachat',
@@ -643,6 +629,10 @@ export const listenDashboardStats = (currentUser, callback, onError) => {
         progress: totalInvestments ? 81 : 0,
       }),
     ]
+    const totalAvailableBankBalance = modules.reduce(
+      (sum, module) => sum + numberValue(module.amount),
+      0,
+    )
 
     callback({
       totalCustomers: activeCustomers.length,
