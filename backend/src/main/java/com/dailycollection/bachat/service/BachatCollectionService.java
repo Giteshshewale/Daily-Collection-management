@@ -78,7 +78,7 @@ public class BachatCollectionService {
     public Page<BachatCollectionResponse> list(
             String query,
             UUID accountId,
-            UUID collectorId,
+            Long collectorId,
             LocalDate dateFrom,
             LocalDate dateTo,
             int page,

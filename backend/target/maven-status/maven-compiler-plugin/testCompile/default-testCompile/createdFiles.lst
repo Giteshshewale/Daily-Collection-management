@@ -1,9 +1,2 @@
-com\dailycollection\bachat\service\BachatAccountServiceTest.class
-com\dailycollection\bachat\service\BachatCollectionServiceTest.class
 com\dailycollection\bachat\service\BachatCalculationServiceTest.class
-com\dailycollection\bachat\service\BachatClosureServiceTest.class
-com\dailycollection\customer\service\CustomerServiceTest.class
-com\dailycollection\security\JwtServiceTest.class
-com\dailycollection\bachat\service\BachatProfileServiceTest.class
 com\dailycollection\config\RequestIdFilterTest.class
-com\dailycollection\bachat\service\BachatDashboardServiceTest.class

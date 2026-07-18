@@ -128,7 +128,7 @@ class BachatDashboardServiceTest {
 
     private BachatCollection collection(BachatAccount account, Customer customer) {
         AppUser collector = new AppUser();
-        collector.setId(UUID.randomUUID());
+        collector.setId(1L);
         collector.setUsername("collector");
 
         BachatCollection collection = new BachatCollection();

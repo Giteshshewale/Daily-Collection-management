@@ -128,7 +128,7 @@ class BachatCollectionServiceTest {
 
     private AppUser user(String username) {
         AppUser user = new AppUser();
-        user.setId(UUID.randomUUID());
+        user.setId(1L);
         user.setUsername(username);
         return user;
     }

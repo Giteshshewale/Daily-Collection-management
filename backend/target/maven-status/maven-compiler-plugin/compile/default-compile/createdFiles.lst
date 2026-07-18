@@ -1,4 +1,5 @@
 com\dailycollection\bachat\dto\CreateBachatCollectionRequest.class
+com\dailycollection\data\service\DataDocumentService.class
 com\dailycollection\security\SecurityProperties.class
 com\dailycollection\common\response\ApiResponse.class
 com\dailycollection\customer\dto\CreateCustomerRequest.class
@@ -10,6 +11,7 @@ com\dailycollection\auth\dto\UserResponse.class
 com\dailycollection\common\audit\AuditLog.class
 com\dailycollection\bachat\entity\BachatAccount.class
 com\dailycollection\bachat\service\BachatCollectionService.class
+com\dailycollection\data\controller\DataDocumentController.class
 com\dailycollection\bachat\dto\BachatProfileResponse.class
 com\dailycollection\bachat\repository\BachatCollectionRepository.class
 com\dailycollection\bachat\controller\BachatAccountController.class
@@ -24,6 +26,7 @@ com\dailycollection\bachat\dto\BachatAccountResponse.class
 com\dailycollection\exception\ConflictException.class
 com\dailycollection\exception\GlobalExceptionHandler.class
 com\dailycollection\security\SecurityConfig.class
+com\dailycollection\data\dto\BatchOperation.class
 com\dailycollection\security\CurrentUserDetailsService.class
 com\dailycollection\bachat\dto\BachatProfileResponse$RecentCollection.class
 com\dailycollection\bachat\repository\BachatClosureRepository.class
@@ -49,6 +52,7 @@ com\dailycollection\util\RequestContext.class
 com\dailycollection\auth\dto\RegisterRequest.class
 com\dailycollection\customer\controller\CustomerController.class
 com\dailycollection\common\response\ApiErrorResponse.class
+com\dailycollection\data\entity\DataDocumentId.class
 com\dailycollection\customer\dto\CustomerResponse.class
 com\dailycollection\auth\repository\AppUserRepository.class
 com\dailycollection\customer\service\CustomerService.class
@@ -58,6 +62,7 @@ com\dailycollection\bachat\repository\BachatAccountRepository.class
 com\dailycollection\bachat\service\BachatProfileService.class
 com\dailycollection\auth\service\AuthService.class
 com\dailycollection\bachat\dto\BachatDashboardResponse$TopPendingCustomer.class
+com\dailycollection\data\dto\DataWriteRequest.class
 com\dailycollection\auth\controller\AuthController.class
 com\dailycollection\security\AuthorizationSupport.class
 com\dailycollection\security\JwtAuthenticationFilter.class
@@ -67,6 +72,8 @@ com\dailycollection\common\constants\RequestConstants.class
 com\dailycollection\bachat\entity\BachatCollection.class
 com\dailycollection\config\HttpRequestLoggingFilter.class
 com\dailycollection\common\audit\AuditLogRepository.class
+com\dailycollection\data\entity\DataDocument.class
+com\dailycollection\data\repository\DataDocumentRepository.class
 com\dailycollection\bachat\service\BachatAccountService.class
 com\dailycollection\bachat\service\BachatClosureService.class
 com\dailycollection\config\OpenApiConfig.class

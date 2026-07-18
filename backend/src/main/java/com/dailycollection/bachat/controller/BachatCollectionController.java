@@ -50,7 +50,7 @@ public class BachatCollectionController {
     public Page<BachatCollectionResponse> list(
             @RequestParam(defaultValue = "") String query,
             @RequestParam(required = false) UUID accountId,
-            @RequestParam(required = false) UUID collectorId,
+            @RequestParam(required = false) Long collectorId,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam(required = false)

@@ -1,7 +1,6 @@
 package com.dailycollection.security;
 
 import com.dailycollection.auth.entity.UserRole;
-import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -15,7 +14,7 @@ public class AuthorizationSupport {
         return principal != null && principal.getRole() == UserRole.COLLECTOR;
     }
 
-    public boolean canAccessCollectorScopedRecord(CurrentUserPrincipal principal, UUID collectorId) {
+    public boolean canAccessCollectorScopedRecord(CurrentUserPrincipal principal, Long collectorId) {
         if (isAdmin(principal)) {
             return true;
         }

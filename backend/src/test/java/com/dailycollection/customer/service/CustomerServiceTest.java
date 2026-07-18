@@ -42,7 +42,7 @@ class CustomerServiceTest {
     void setUp() {
         customerService = new CustomerService(customerRepository, auditService);
         AppUser user = new AppUser();
-        user.setId(UUID.randomUUID());
+        user.setId(1L);
         user.setUsername("admin");
         user.setEmail("admin@example.test");
         user.setPasswordHash("not-used");
@@ -102,6 +102,8 @@ class CustomerServiceTest {
 
     private CreateCustomerRequest validRequest() {
         return new CreateCustomerRequest(
+            "Sample Customer",
+            "Sample Shop",
             "Sample Customer",
             "9876543210",
             "",

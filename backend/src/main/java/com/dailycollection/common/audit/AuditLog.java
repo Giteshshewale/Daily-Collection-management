@@ -25,7 +25,7 @@ public class AuditLog {
     private UUID id;
 
     @Column(name = "user_id")
-    private UUID userId;
+    private Long userId;
 
     @Column(name = "username", nullable = false, length = 80)
     private String username;

@@ -19,7 +19,7 @@ public record CustomerResponse(
     CustomerStatus status,
     Instant createdAt,
     Instant updatedAt,
-    UUID createdBy,
+    Long createdBy,
     String notes
 ) {
 }

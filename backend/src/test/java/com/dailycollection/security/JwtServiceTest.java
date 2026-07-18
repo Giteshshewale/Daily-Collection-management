@@ -20,7 +20,7 @@ class JwtServiceTest {
         );
         JwtService jwtService = new JwtService(properties);
         AppUser user = new AppUser();
-        user.setId(UUID.randomUUID());
+        user.setId(1L);
         user.setUsername("admin");
         user.setEmail("admin@example.test");
         user.setPasswordHash("not-used");

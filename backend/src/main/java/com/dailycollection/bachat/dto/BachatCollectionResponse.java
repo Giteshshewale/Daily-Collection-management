@@ -18,10 +18,10 @@ public record BachatCollectionResponse(
         BigDecimal collectionAmount,
         PaymentMethod paymentMethod,
         String transactionReference,
-        UUID collectorId,
+        Long collectorId,
         String collectorUsername,
         String remarks,
         Instant createdAt,
-        UUID createdBy
+        Long createdBy
 ) {
 }

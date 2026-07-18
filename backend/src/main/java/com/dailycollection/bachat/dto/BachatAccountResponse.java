@@ -23,8 +23,8 @@ public record BachatAccountResponse(
         BachatAccountStatus status,
         Instant createdAt,
         Instant updatedAt,
-        UUID createdBy,
-        UUID updatedBy,
+        Long createdBy,
+        Long updatedBy,
         String remarks
 ) {
 }

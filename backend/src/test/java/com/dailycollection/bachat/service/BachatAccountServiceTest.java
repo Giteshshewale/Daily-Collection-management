@@ -70,7 +70,7 @@ class BachatAccountServiceTest {
         customer.setStatus(CustomerStatus.ACTIVE);
 
         actor = new AppUser();
-        actor.setId(UUID.randomUUID());
+        actor.setId(1L);
         actor.setUsername("admin");
     }
 

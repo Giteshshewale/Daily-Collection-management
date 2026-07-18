@@ -18,7 +18,7 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
 
     boolean existsByMobileAndIdNot(String mobile, UUID id);
 
-    @Query(value = "SELECT nextval('customer_number_seq')", nativeQuery = true)
+    @Query(value = "SELECT COALESCE(MAX(CAST(SUBSTRING(customer_id, 4) AS UNSIGNED)), 0) + 1 FROM customer", nativeQuery = true)
     long nextCustomerNumber();
 
     @Query("""

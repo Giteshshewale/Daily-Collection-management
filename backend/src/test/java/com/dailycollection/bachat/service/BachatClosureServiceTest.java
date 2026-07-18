@@ -64,7 +64,7 @@ class BachatClosureServiceTest {
         accountId = UUID.randomUUID();
         customerId = UUID.randomUUID();
         actor = new AppUser();
-        actor.setId(UUID.randomUUID());
+        actor.setId(1L);
         actor.setUsername("admin");
     }
 

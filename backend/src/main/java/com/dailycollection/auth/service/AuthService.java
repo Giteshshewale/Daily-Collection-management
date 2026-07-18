@@ -53,6 +53,10 @@ public class AuthService {
         }
     }
 
+    public void recordLogout(Long userId, String username) {
+        auditService.record(userId, username, "LOGOUT_SUCCESS");
+    }
+
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByUsernameIgnoreCase(request.username())) {
@@ -67,7 +71,7 @@ public class AuthService {
         user.setEmail(request.email().trim().toLowerCase());
         user.setFullName(request.fullName().trim());
         user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setRole(UserRole.COLLECTOR);
+        user.setRole(request.role() == null ? UserRole.COLLECTOR : request.role());
         user.setStatus(UserStatus.ACTIVE);
 
         AppUser saved = userRepository.save(user);

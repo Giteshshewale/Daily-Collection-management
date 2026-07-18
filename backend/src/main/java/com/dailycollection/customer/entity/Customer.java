@@ -68,7 +68,7 @@ public class Customer {
     private Instant updatedAt;
 
     @Column(name = "created_by", nullable = false, updatable = false)
-    private UUID createdBy;
+    private Long createdBy;
 
     @Column(name = "notes", length = 2000)
     private String notes;

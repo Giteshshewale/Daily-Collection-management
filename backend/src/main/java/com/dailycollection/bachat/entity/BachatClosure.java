@@ -53,7 +53,7 @@ public class BachatClosure {
     private String remarks;
 
     @Column(name = "closed_by", nullable = false, updatable = false)
-    private UUID closedBy;
+    private Long closedBy;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

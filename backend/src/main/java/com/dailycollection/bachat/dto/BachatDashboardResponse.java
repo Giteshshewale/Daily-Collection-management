@@ -33,7 +33,7 @@ public record BachatDashboardResponse(
             LocalDate collectionDate,
             BigDecimal collectionAmount,
             PaymentMethod paymentMethod,
-            UUID collectorId,
+            Long collectorId,
             String collectorUsername,
             Instant createdAt
     ) {

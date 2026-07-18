@@ -94,7 +94,7 @@ class BachatProfileServiceTest {
 
     private BachatCollection collection() {
         AppUser collector = new AppUser();
-        collector.setId(UUID.randomUUID());
+        collector.setId(1L);
         collector.setUsername("collector");
 
         BachatCollection collection = new BachatCollection();

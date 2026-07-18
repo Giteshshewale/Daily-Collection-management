@@ -58,6 +58,13 @@ C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\customer\
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\customer\repository\CustomerRepository.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\customer\service\CustomerService.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\DailyCollectionApplication.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\data\controller\DataDocumentController.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\data\dto\BatchOperation.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\data\dto\DataWriteRequest.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\data\entity\DataDocument.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\data\entity\DataDocumentId.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\data\repository\DataDocumentRepository.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\data\service\DataDocumentService.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\exception\ApiException.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\exception\BusinessException.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\exception\ConflictException.java
@@ -70,6 +77,9 @@ C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\JwtProperties.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\JwtService.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\PasswordConfig.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\RevokedToken.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\RevokedTokenRepository.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\SecurityConfig.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\SecurityProperties.java
+C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\security\TokenRevocationService.java
 C:\Projects\daily-collection\backend\src\main\java\com\dailycollection\util\RequestContext.java

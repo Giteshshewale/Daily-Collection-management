@@ -47,7 +47,7 @@ public interface BachatCollectionRepository extends JpaRepository<BachatCollecti
     Page<BachatCollection> findCollections(
             @Param("query") String query,
             @Param("accountId") UUID accountId,
-            @Param("collectorId") UUID collectorId,
+            @Param("collectorId") Long collectorId,
             @Param("dateFrom") LocalDate dateFrom,
             @Param("dateTo") LocalDate dateTo,
             Pageable pageable

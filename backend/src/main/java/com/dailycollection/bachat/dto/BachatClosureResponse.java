@@ -18,7 +18,7 @@ public record BachatClosureResponse(
         BigDecimal reward,
         BigDecimal settlement,
         String remarks,
-        UUID closedBy,
+        Long closedBy,
         Instant createdAt
 ) {
 }

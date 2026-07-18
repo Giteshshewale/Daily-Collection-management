@@ -25,7 +25,7 @@ public interface BachatAccountRepository extends JpaRepository<BachatAccount, UU
             UUID accountId
     );
 
-    @Query(value = "SELECT nextval('bachat_account_number_seq')", nativeQuery = true)
+    @Query(value = "SELECT COALESCE(MAX(CAST(SUBSTRING(account_number, 4) AS UNSIGNED)), 0) + 1 FROM bachat_account", nativeQuery = true)
     long nextAccountNumber();
 
     @Query("""

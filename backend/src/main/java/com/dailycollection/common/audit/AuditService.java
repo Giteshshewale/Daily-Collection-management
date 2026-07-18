@@ -23,11 +23,11 @@ public class AuditService {
     }
 
     @Transactional
-    public void record(java.util.UUID userId, String username, String action) {
+    public void record(Long userId, String username, String action) {
         save(userId, username, action);
     }
 
-    private void save(java.util.UUID userId, String username, String action) {
+    private void save(Long userId, String username, String action) {
         AuditLog auditLog = new AuditLog();
         auditLog.setUserId(userId);
         auditLog.setUsername(username);

@@ -5,7 +5,6 @@ import com.dailycollection.auth.entity.UserRole;
 import com.dailycollection.auth.entity.UserStatus;
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -14,7 +13,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 @Getter
 public class CurrentUserPrincipal implements UserDetails {
 
-    private final UUID id;
+    private final Long id;
     private final String username;
     private final String email;
     private final String password;
