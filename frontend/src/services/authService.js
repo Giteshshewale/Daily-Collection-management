@@ -1,9 +1,11 @@
 import { apiRequest, clearSession, getStoredUser, storeSession } from './apiClient'
 
-const normalizeUser = (user = {}) => ({
-  userId: user.id || user.userId,
-  id: user.id || user.userId,
-  uid: user.id || user.userId,
+const normalizeUser = (user = {}) => {
+  const userId = String(user.id || user.userId || user.uid || '')
+  return {
+  userId,
+  id: userId,
+  uid: userId,
   username: user.username || '',
   fullName: user.fullName || user.email || '',
   email: user.email || '',
@@ -12,16 +14,22 @@ const normalizeUser = (user = {}) => ({
   status: String(user.status || 'ACTIVE').toLowerCase(),
   permissions: user.permissions || {},
   profileImage: user.profileImage || '',
-})
+  }
+}
 
 export const subscribeToAuth = (callback) => {
-  queueMicrotask(() => callback(getStoredUser()))
+  queueMicrotask(() => {
+    const storedUser = getStoredUser()
+    callback(storedUser ? normalizeUser(storedUser) : null)
+  })
   return () => {}
 }
 
 export const getUserProfile = async (userId) => {
   const user = getStoredUser()
-  return user && (user.id === userId || user.userId === userId) ? normalizeUser(user) : null
+  return user && (String(user.id) === String(userId) || String(user.userId) === String(userId))
+    ? normalizeUser(user)
+    : null
 }
 
 export const ensureUserProfile = async (user) => normalizeUser(user)
