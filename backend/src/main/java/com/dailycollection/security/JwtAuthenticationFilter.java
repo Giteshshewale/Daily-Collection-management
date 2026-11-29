@@ -27,8 +27,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         FilterChain filterChain
     ) throws ServletException, IOException {
         String authorization = request.getHeader("Authorization");
+        System.out.println("Header " + authorization);
         if (authorization != null && authorization.startsWith("Bearer ")) {
             String token = authorization.substring(7);
+            System.out.println("token " + token);
+
             try {
                 if (tokenRevocationService.isRevoked(token)) {
                     SecurityContextHolder.clearContext();
