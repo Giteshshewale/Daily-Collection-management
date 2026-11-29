@@ -8,3 +8,9 @@ frontend/dist/
 frontend/.env
 frontend/.firebase/hosting.ZGlzdA.cache
 backend/target/
+
+.env
+!.env.example
+.idea/
+.agents/
+backend/target/
