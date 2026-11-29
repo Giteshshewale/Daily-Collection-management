@@ -781,3 +781,12 @@ npm.cmd run build
 8. Implement global frontend handling for expired/revoked JWTs.
 9. Implement notifications only when it becomes a requirement.
 10. Add backup, audit, monitoring and operational documentation before production deployment.
+
+## Run with Docker
+
+Original project by Gaurav Kadam. Extended by Gitesh Shewale (Docker setup).
+
+Requires Docker Desktop. Copy .env.example to .env, edit the values, then run: docker compose up --build
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8081
